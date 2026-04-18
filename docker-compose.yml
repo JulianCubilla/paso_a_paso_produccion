@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  web_produccion:
+    build: .
+    ports:
+      - "8050:80"
+
+  db_produccion:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${USUARIO_DB}
+      POSTGRES_PASSWORD: ${CLAVE_DB}
+      POSTGRES_DB: ${NOMBRE_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data_produccion:/var/lib/postgresql/data
+
+volumes:
+  db_data_produccion:
