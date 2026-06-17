@@ -1,0 +1,25 @@
+name: Deploy to AWS Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deployment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Execute Remote SSH Commands
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.AWS_HOST }}
+          username: ubuntu
+          key: ${{ secrets.AWS_PRIVATE_KEY }}
+          script: |
+            if [ ! -d "/home/ubuntu/paso_a_paso_produccion" ]; then
+              git clone https://github.com/JulianCubilla/paso_a_paso_produccion.git /home/ubuntu/paso_a_paso_produccion
+            fi
+            cd /home/ubuntu/paso_a_paso_produccion
+            git pull origin main
+            docker-compose down
+            docker-compose up -d --build
